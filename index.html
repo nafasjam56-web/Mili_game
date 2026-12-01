@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ماجراجویی میلی</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;
+ background:linear-gradient(145deg,#071525,#263c50,#101820);
+ color:white;font-family:Tahoma,Arial;
+ display:flex;justify-content:center;align-items:center;
+ padding:18px
+}
+.game{
+ width:100%;max-width:480px;
+ background:#172838;border:1px solid #536a7c;
+ border-radius:25px;padding:22px;
+ box-shadow:0 12px 35px #0008;text-align:center
+}
+.cat{font-size:75px}
+h1{color:#8ed8ff;margin:8px}
+p{line-height:2;color:#d4e2eb}
+.info{display:flex;justify-content:space-between;color:#a8dfff}
+.progress{height:9px;background:#34485a;border-radius:20px;margin:15px 0}
+#bar{height:9px;background:#63c7ff;width:0;border-radius:20px}
+button{
+ width:100%;padding:14px;margin:7px 0;
+ border:1px solid #66849a;border-radius:13px;
+ background:#30485c;color:white;font-size:16px;
+ font-family:Tahoma;cursor:pointer
+}
+button:active{transform:scale(.98)}
+button:hover{background:#42647e}
+.main{background:#168ac1;border:0;font-weight:bold}
+#message{min-height:28px;color:#8ed8ff}
+.small{font-size:12px;color:#a9bac8}
+</style>
+</head>
+<body>
+<div class="game">
+ <div class="cat">🐈‍⬛</div>
+ <h1>ماجراجویی میلی</h1>
+ <p id="intro">سلام! من میلی هستم! برای ماجراجویی در دنیای مطالعات اجتماعی به کمک تو نیاز دارم. آماده‌ای؟</p>
+ <div id="gameArea" hidden>
+  <div class="info">
+   <span id="number">سؤال ۱ از ۲۰</span>
+   <span id="score">امتیاز: ۰</span>
+  </div>
+  <div class="progress"><div id="bar"></div></div>
+  <h3 id="question"></h3>
+  <div id="answers"></div>
+  <p id="message"></p>
+  <button id="next" class="main" hidden>سؤال بعدی</button>
+ </div>
+ <button id="start" class="main">شروع بازی 🎮</button>
+ <div id="result" hidden></div>
+ <p class="small">مطالعات اجتماعی پایه هفتم | درس ۶ و ۷</p>
+</div>
+
+<script>
+const questions=[
+{q:"بیمه برای چه به وجود آمده است؟",a:["افزایش قیمت کالاها","جبران بخشی از خسارت‌ها","خرید وسایل","افزایش تولید"],c:1},
+{q:"به شخصی که خود را بیمه می‌کند چه می‌گویند؟",a:["بیمه‌گر","تولیدکننده","بیمه‌شونده","توزیع‌کننده"],c:2},
+{q:"مؤسسه‌ای که افراد را بیمه می‌کند چه نام دارد؟",a:["بیمه‌گر","بیمه‌شونده","فروشنده","مصرف‌کننده"],c:0},
+{q:"پولی که برای بیمه پرداخت می‌شود چه نام دارد؟",a:["سود","حق بیمه","حقوق","مالیات"],c:1},
+{q:"کدام مورد نمونه‌ای از بیمه است؟",a:["بیمه درمانی","خرید دفتر","فروش میوه","تولید لباس"],c:0},
+{q:"بیمه شخص ثالث برای کدام وسیله اجباری است؟",a:["دوچرخه","خودروی موتوری","مداد","میز"],c:1},
+{q:"بیمه درمانی چه کمکی می‌کند؟",a:["افزایش هزینه‌ها","کمک به پرداخت هزینه‌های درمان","تولید دارو","فروش خانه"],c:1},
+{q:"چرا افراد اموال خود را بیمه می‌کنند؟",a:["برای جلوگیری از همه حوادث","برای جبران بخشی از خسارت‌ها","برای فروش اموال","برای افزایش مصرف"],c:1},
+{q:"کدام سازمان انواع حمایت‌های اجتماعی و بیمه‌ای ارائه می‌دهد؟",a:["سازمان تأمین اجتماعی","شهرداری فقط","مدرسه","فروشگاه"],c:0},
+{q:"در بیمه، پرداخت خسارت طبق چه چیزی انجام می‌شود؟",a:["نظر همسایه","شرایط قرارداد بیمه","قیمت دلخواه","تعداد اعضای خانواده"],c:1},
+
+{q:"تولید به چه معناست؟",a:["استفاده از کالا","ساخت کالا یا ارائه خدمات","خرید کالا","نگهداری پول"],c:1},
+{q:"کدام مورد نمونه تولید کالا است؟",a:["تدریس","پزشکی","ساخت کفش","رانندگی تاکسی"],c:2},
+{q:"کدام مورد نمونه ارائه خدمات است؟",a:["ساخت میز","کاشت گندم","خیاطی لباس برای فروش","آموزش دادن"],c:3},
+{q:"کدام گزینه از عوامل تولید است؟",a:["منابع طبیعی","تبلیغات تلویزیونی فقط","بازی","تفریح"],c:0},
+{q:"نیروی انسانی در تولید به چه معناست؟",a:["ماشین‌آلات","افرادی که کار می‌کنند","مواد اولیه","زمین"],c:1},
+{q:"سرمایه در تولید می‌تواند شامل چه چیزی باشد؟",a:["ابزار و ماشین‌آلات","باران","نیروی باد فقط","مصرف‌کننده"],c:0},
+{q:"توزیع یعنی چه؟",a:["ساخت محصول","رساندن کالا و خدمات به مصرف‌کننده","خراب کردن کالا","استفاده از کالا"],c:1},
+{q:"فروشگاه‌ها چه نقشی در توزیع دارند؟",a:["تولید همه کالاها","رساندن کالا به خریداران","استخراج معدن","کاشت محصول"],c:1},
+{q:"چرا مشاغل مختلف به وجود آمده‌اند؟",a:["چون نیازهای انسان متنوع است","چون همه یک کار می‌کنند","برای کاهش نیازها","برای توقف تولید"],c:0},
+{q:"کدام گزینه ترتیب درست فعالیت اقتصادی را نشان می‌دهد؟",a:["مصرف، تولید، توزیع","تولید، توزیع، مصرف","توزیع، مصرف، تولید","مصرف، توزیع، تولید"],c:1}
+];
+
+let index=0,score=0,answered=false;
+const $=id=>document.getElementById(id);
+$("start").onclick=()=>{
+ index=0;score=0;
+ $("intro").hidden=true;
+ $("start").hidden=true;
+ $("result").hidden=true;
+ $("gameArea").hidden=false;
+ showQuestion();
+};
+function showQuestion(){
+ answered=false;
+ const q=questions[index];
+ $("number").textContent=`سؤال ${index+1} از ۲۰`;
+ $("score").textContent=`امتیاز: ${score}`;
+ $("bar").style.width=(index/20*100)+"%";
+ $("question").textContent=q.q;
+ $("message").textContent="";
+ $("next").hidden=true;
+ $("answers").innerHTML="";
+ q.a.forEach((answer,i)=>{
+  const b=document.createElement("button");
+  b.textContent=answer;
+  b.onclick=()=>choose(i,b);
+  $("answers").appendChild(b);
+ });
+}
+function choose(i,button){
+ if(answered)return;
+ answered=true;
+ const q=questions[index];
+ const buttons=$("answers").querySelectorAll("button");
+ buttons.forEach((b,j)=>{
+  b.disabled=true;
+  if(j===q.c)b.style.background="#176b55";
+ });
+ if(i===q.c){
+  score++;
+  $("message").textContent="آفرین! میلی خوشحاله! 😻 پاسخ درست بود.";
+ }else{
+  $("message").textContent="این بار درست نبود! جواب درست: "+q.a[q.c];
+  button.style.background="#82434b";
+ }
+ $("score").textContent=`امتیاز: ${score}`;
+ $("next").hidden=false;
+ $("next").textContent=index===19?"دیدن نتیجه 🏆":"سؤال بعدی";
+}
+$("next").onclick=()=>{
+ index++;
+ if(index<20)showQuestion();
+ else finish();
+};
+function finish(){
+ $("gameArea").hidden=true;
+ $("result").hidden=false;
+ $("bar").style.width="100%";
+ let msg=score>=18?"فوق‌العاده بودی! 🏆":score>=14?"آفرین! خیلی خوب بود! 🌟":score>=10?"خوب بود! بازم تمرین کن! 💙":"نگران نباش! دوباره با میلی تمرین کن! 🐈‍⬛";
+ $("result").innerHTML=`<h2>${msg}</h2><h1>${score} از ۲۰</h1><p>امتیاز نهایی تو</p><button class="main" onclick="location.reload()">بازی دوباره 🔄</button>`;
+}
+</script>
+</body>
+</html>
